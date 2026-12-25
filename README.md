@@ -397,6 +397,11 @@ logger:
 
 PRs that add your model to this list are welcome.
 
+## Support
+
+RutOS Bridge is free and open source. If it helps you, you can support its
+maintenance and new features on [Patreon](https://www.patreon.com/Tomschin).
+
 ## Disclaimer
 
 RutOS Bridge is an independent project, not affiliated with or endorsed by
