@@ -12,6 +12,7 @@
         },
         "data_description": {
           "host": "IP address or hostname of the router. HTTPS is tried first, then HTTP.",
+          "username": "Best a router user of its own for Home Assistant, in a group with only the rights it needs (see [Router setup](https://github.com/Tomschin/ha-rutos-bridge#router-setup-recommended)), not admin.",
           "verify_ssl": "Leave disabled for the router's self-signed certificate."
         }
       },
@@ -75,6 +76,7 @@
       }
     },
     "error": {
+      "api_blocked": "The router refuses Web API access at this address, before checking the user. Use the router's address in a network where its web interface may be used (for example the LAN), or allow access in the router under System → Administration → Access Control.",
       "cannot_connect": "Cannot connect to the router.",
       "invalid_auth": "Invalid username or password.",
       "unknown": "Unexpected response from the router. Check the log."

@@ -42,6 +42,7 @@ from homeassistant.helpers.translation import async_get_translations
 
 from .api import (
     RutosApi,
+    RutosApiBlockedError,
     RutosAuthError,
     RutosConnectionError,
     RutosError,
@@ -65,7 +66,6 @@ from .catalog import (
 )
 from .const import (
     CONF_SCHEME,
-    DEFAULT_USERNAME,
     DOMAIN,
     EP_SYSTEM_DEVICE,
     LOGGER,
@@ -83,7 +83,7 @@ CONF_CONSENT = "consent"
 USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST, default=FALLBACK_HOST): str,
-        vol.Required(CONF_USERNAME, default=DEFAULT_USERNAME): str,
+        vol.Required(CONF_USERNAME): str,
         vol.Required(CONF_PASSWORD): str,
         vol.Optional(CONF_VERIFY_SSL, default=False): bool,
     }
@@ -226,6 +226,8 @@ class RutosConfigFlow(ConfigFlow, domain=DOMAIN):
             user_input, scheme = _clean_host(user_input)
             try:
                 result = await _validate(self.hass, user_input, probe=True, scheme=scheme)
+            except RutosApiBlockedError:
+                errors["base"] = "api_blocked"
             except RutosAuthError:
                 errors["base"] = "invalid_auth"
             except RutosConnectionError:
@@ -409,6 +411,8 @@ class RutosConfigFlow(ConfigFlow, domain=DOMAIN):
             data = {**entry.data, **user_input}
             try:
                 result = await _validate(self.hass, data, scheme=entry.data.get(CONF_SCHEME))
+            except RutosApiBlockedError:
+                errors["base"] = "api_blocked"
             except RutosAuthError:
                 errors["base"] = "invalid_auth"
             except RutosConnectionError:
@@ -442,6 +446,8 @@ class RutosConfigFlow(ConfigFlow, domain=DOMAIN):
             user_input, scheme = _clean_host(user_input)
             try:
                 result = await _validate(self.hass, user_input, scheme=scheme)
+            except RutosApiBlockedError:
+                errors["base"] = "api_blocked"
             except RutosAuthError:
                 errors["base"] = "invalid_auth"
             except RutosConnectionError:

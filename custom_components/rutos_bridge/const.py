@@ -10,7 +10,6 @@ LOGGER = logging.getLogger(__package__)
 
 CONF_SCHEME = "scheme"
 
-DEFAULT_USERNAME = "admin"
 # Failed polls in a row that keep the last values before entities go
 # unavailable (rides out a busy router or a lost request).
 MAX_STALE_POLLS = 3

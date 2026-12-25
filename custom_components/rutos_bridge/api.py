@@ -29,6 +29,9 @@ DEFAULT_TOKEN_LIFETIME = 300
 # RutOS API error codes seen in the wild.
 ERR_UNAUTHORIZED = {120, 121}
 ERR_NOT_IMPLEMENTED = {122}
+# "permission denied: /api/login": the router allows no Web API access at
+# this address (Access Control), before any user is checked.
+ERR_API_BLOCKED = {3001}
 
 
 class RutosError(Exception):
@@ -41,6 +44,10 @@ class RutosConnectionError(RutosError):
 
 class RutosUnreachableError(RutosConnectionError):
     """No connection at all: the request never got to the router."""
+
+
+class RutosApiBlockedError(RutosError):
+    """The router refuses Web API access at this address."""
 
 
 class RutosAuthError(RutosError):
@@ -212,6 +219,10 @@ class RutosApi:
         except (TimeoutError, aiohttp.ClientError, OSError) as err:
             raise RutosConnectionError(f"{method} {url}: {err}") from err
 
+        if path == EP_LOGIN and isinstance(body, dict):
+            codes = {e.get("code") for e in body.get("errors") or [] if isinstance(e, dict)}
+            if codes & ERR_API_BLOCKED:
+                raise RutosApiBlockedError(f"{method} {path}: {_errors(body)}")
         if status == 401 or status == 403:
             raise RutosAuthError(f"{method} {path}: HTTP {status} {_errors(body)}")
         if status == 404:
