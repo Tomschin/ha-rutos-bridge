@@ -1,0 +1,633 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Teltonika router (RutOS Bridge)",
+        "description": "Connect to a Teltonika router running RutOS 7.06 or newer via its Web API. A dedicated RutOS user is recommended.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the router. HTTPS is tried first, then HTTP.",
+          "verify_ssl": "Leave disabled for the router's self-signed certificate."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The credentials for {host} are no longer valid.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure router",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      },
+      "features": {
+        "title": "Choose features",
+        "description": "What do you want to see in Home Assistant? Tick what you need. You can add or delete features later on the integration page.{off_hint}",
+        "sections": {
+          "system": {
+            "name": "System",
+            "description": "Basic functions (restart, last boot, system usage, poll now) are always included.",
+            "data": {
+              "areas": "Features"
+            }
+          },
+          "connectivity": {
+            "name": "Connectivity",
+            "description": "Everything that connects the router to the outside world.",
+            "data": {
+              "areas": "Features"
+            }
+          },
+          "home_network": {
+            "name": "Home network",
+            "description": "Everything in your own network, at home or in your vehicle.",
+            "data": {
+              "areas": "Features"
+            }
+          }
+        }
+      },
+      "summary": {
+        "title": "Summary",
+        "description": "Your selection creates about {count} entities."
+      },
+      "summary_presence": {
+        "title": "Summary",
+        "description": "Your selection creates about {count} entities.\n\n**Presence detection** ({features}) records which phones, laptops and other devices are in your network, and therefore who is at home. Only switch it on if the people concerned agree.",
+        "data": {
+          "consent": "I agree to presence detection"
+        },
+        "data_description": {
+          "consent": "If you do not agree, presence detection is not added."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the router.",
+      "invalid_auth": "Invalid username or password.",
+      "unknown": "Unexpected response from the router. Check the log."
+    },
+    "abort": {
+      "already_configured": "This router is already configured.",
+      "reauth_successful": "Re-authentication successful.",
+      "reconfigure_successful": "Reconfiguration successful.",
+      "cannot_connect": "Could not reach the router.",
+      "wrong_device": "This is a different router than the one configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Router settings",
+        "description": "[Open the router's web interface]({url})\n\nHow often Home Assistant reads the router. Shorter means fresher values, but more database entries and load on the router.\n\nRouter and modem firmware are checked every 6 hours, wired devices are scanned at most every 5 minutes, and a speed test only runs when you start it.",
+        "data": {
+          "scan_interval": "Read interval"
+        },
+        "data_description": {
+          "scan_interval": "Default: 1 min."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Could not reach the router."
+    }
+  },
+  "selector": {
+    "groups": {
+      "options": {
+        "mobile": "Mobile (signal, operator, band, SIM, modem buttons)",
+        "gnss": "GPS/GNSS (location, speed, satellites)",
+        "gnss_systems": "GNSS satellite systems (GLONASS, Galileo, BeiDou)",
+        "wan": "WAN (connection, IP, interface, last boot)",
+        "data_usage": "Data usage (today, month)",
+        "io": "Digital I/O (input and output pins on the power connector)",
+        "packages": "Packages (update notice for installed packages)",
+        "clients": "Devices in the network (presence: who is on the Wi-Fi)",
+        "clients_wired": "Wired devices (presence by network scan)",
+        "wan_control": "Internet connections and failover order (switching needs write access)",
+        "internet_connection": "Internet connection (IPv4, IPv6, DNS online)",
+        "failover": "Failover (which WAN is online)",
+        "sim_cards": "SIM cards (default SIM, PIN lock)",
+        "sim_switch": "SIM switch (automatic switching per SIM)",
+        "speedtest": "Speed test (last result)",
+        "data_limit": "Mobile data limit",
+        "tailscale": "Tailscale",
+        "wireless": "Wi-Fi radios",
+        "modem_firmware": "Modem firmware",
+        "services": "Service status (status of all router services)",
+        "system_usage": "System usage (RAM, flash, load)",
+        "ports": "Ethernet ports (link, speed)",
+        "network_devices": "Network interfaces (traffic counters)",
+        "samba": "Network shares (Samba)",
+        "firmware": "Firmware updates (router, modem, packages)"
+      }
+    },
+    "group_status": {
+      "options": {
+        "no_permission": "no permission",
+        "not_installed": "package not installed",
+        "no_data": "no device found",
+        "no_hardware": "not available",
+        "ok": "available",
+        "error": "error",
+        "needs_right": "Read right needed for the router user's group (router: System → Administration → User Settings): {right}. Then reload the integration."
+      }
+    },
+    "firmware_channel": {
+      "options": {
+        "stable": "Stable (recommended)",
+        "latest": "Latest (not widely tested)"
+      }
+    },
+    "duration_unit": {
+      "options": {
+        "s": "s",
+        "min": "min",
+        "h": "h",
+        "day": "day",
+        "days": "days"
+      }
+    },
+    "section": {
+      "options": {
+        "firmware": "Firmware",
+        "mobile": "Mobile",
+        "internet": "Internet",
+        "network": "Local network",
+        "remote": "VPN and remote access",
+        "gps": "GPS",
+        "io": "I/O",
+        "services": "Service status",
+        "wifi_devices": "Wi-Fi devices",
+        "wired_devices": "Wired devices"
+      }
+    },
+    "words": {
+      "options": {
+        "system": "System",
+        "connectivity": "Connectivity",
+        "home_network": "Home network",
+        "off_hint": "Not offered, because it is switched off in the router. Switch it on there and open this dialog again:"
+      }
+    },
+    "area": {
+      "options": {
+        "firmware": "Firmware – updates for router, modem and packages",
+        "services": "Service status – status of every router service",
+        "mobile": "Mobile – signal, operator, SIM, data usage",
+        "internet": "Internet – connection, IP, failover, speed test",
+        "remote": "VPN and remote access – Tailscale status",
+        "gps": "GPS – position, speed, satellites",
+        "network": "Local network – Wi-Fi radios, ports, traffic counters, shares",
+        "wifi_devices": "Wi-Fi devices – who is on the Wi-Fi (presence)",
+        "wired_devices": "Wired devices – who is on the cable (presence)",
+        "io": "I/O – digital inputs and outputs"
+      }
+    }
+  },
+  "device": {
+    "firmware": {
+      "name": "Firmware"
+    },
+    "mobile": {
+      "name": "Mobile"
+    },
+    "internet": {
+      "name": "Internet"
+    },
+    "network": {
+      "name": "Local network"
+    },
+    "remote": {
+      "name": "VPN and remote access"
+    },
+    "gps": {
+      "name": "GPS"
+    },
+    "io": {
+      "name": "I/O"
+    },
+    "services": {
+      "name": "Service status"
+    },
+    "wifi_devices": {
+      "name": "Wi-Fi devices"
+    },
+    "wired_devices": {
+      "name": "Wired devices"
+    },
+    "basic": {
+      "name": "Basic functions"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "wan_connected": {
+        "name": "WAN connected"
+      },
+      "gps_fix": {
+        "name": "Fix"
+      },
+      "roaming": {
+        "name": "Roaming"
+      },
+      "data_connected": {
+        "name": "Data connection"
+      },
+      "fota_notify": {
+        "name": "Update notifications"
+      }
+    },
+    "button": {
+      "restart_connection": {
+        "name": "Restart mobile connection"
+      },
+      "switch_sim": {
+        "name": "Switch SIM"
+      },
+      "reboot_modem": {
+        "name": "Restart modem"
+      },
+      "speedtest_start": {
+        "name": "Start speed test"
+      },
+      "poll_now": {
+        "name": "Poll now"
+      }
+    },
+    "select": {
+      "primary_wan": {
+        "name": "First internet connection"
+      },
+      "fota_channel": {
+        "name": "Update preference",
+        "state": {
+          "stable": "Stable (recommended)",
+          "latest": "Latest (not widely tested)"
+        }
+      },
+      "default_sim": {
+        "name": "Default SIM"
+      }
+    },
+    "switch": {
+      "wan_link": {
+        "name": "via {name}"
+      },
+      "fota_enabled": {
+        "name": "FOTA"
+      },
+      "sim_switching": {
+        "name": "Automatic SIM switching {name}"
+      },
+      "home_follows_gps": {
+        "name": "Home location follows the router"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Location"
+      }
+    },
+    "sensor": {
+      "wifi_clients": {
+        "name": "Clients"
+      },
+      "last_poll": {
+        "name": "Last poll"
+      },
+      "last_boot": {
+        "name": "Last boot"
+      },
+      "wan_ip": {
+        "name": "WAN IP"
+      },
+      "wan_ipv6": {
+        "name": "WAN IPv6"
+      },
+      "wan_interface": {
+        "name": "WAN interface"
+      },
+      "wan_type": {
+        "name": "WAN type",
+        "state": {
+          "mobile": "Mobile",
+          "wired": "Wired",
+          "wifi": "Wi-Fi"
+        }
+      },
+      "data_today": {
+        "name": "Data today"
+      },
+      "data_month": {
+        "name": "Data this month"
+      },
+      "signal_quality": {
+        "name": "Signal quality"
+      },
+      "network_state": {
+        "name": "Network registration"
+      },
+      "gps_altitude": {
+        "name": "Altitude"
+      },
+      "gps_speed": {
+        "name": "Speed"
+      },
+      "gps_course": {
+        "name": "Course"
+      },
+      "gps_satellites": {
+        "name": "Satellites"
+      },
+      "operator": {
+        "name": "Operator"
+      },
+      "connection_type": {
+        "name": "Network type"
+      },
+      "band": {
+        "name": "Band"
+      },
+      "rssi": {
+        "name": "RSSI"
+      },
+      "rsrp": {
+        "name": "RSRP"
+      },
+      "rsrq": {
+        "name": "RSRQ"
+      },
+      "sinr": {
+        "name": "SINR"
+      },
+      "modem_temperature": {
+        "name": "Modem temperature"
+      },
+      "modem_state": {
+        "name": "Modem state"
+      },
+      "sim_state": {
+        "name": "SIM state"
+      },
+      "active_sim": {
+        "name": "Active SIM"
+      },
+      "cell_id": {
+        "name": "Cell ID"
+      },
+      "iccid": {
+        "name": "ICCID"
+      },
+      "imei": {
+        "name": "IMEI"
+      },
+      "tailscale_status": {
+        "name": "Tailscale status",
+        "state": {
+          "disconnected": "Disconnected",
+          "connected": "Connected",
+          "stopped": "Stopped",
+          "disabled": "Switched off"
+        }
+      },
+      "tailscale_online": {
+        "name": "Tailscale devices online",
+        "state_attributes": {
+          "total": {
+            "name": "Devices in total"
+          }
+        }
+      },
+      "tailscale_ip": {
+        "name": "Tailscale IP address"
+      },
+      "tailscale_version": {
+        "name": "Tailscale version"
+      },
+      "tailscale_memory": {
+        "name": "Tailscale memory usage"
+      },
+      "tailscale_warnings": {
+        "name": "Tailscale warnings",
+        "state_attributes": {
+          "messages": {
+            "name": "Messages"
+          }
+        }
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Router"
+      },
+      "modem_firmware": {
+        "name": "Modem"
+      },
+      "release_notes_messages": {
+        "router_restarts": "The router restarts to install the update. If it is your internet router, your internet connection and network are interrupted until it is back, usually a few minutes.",
+        "mobile_interrupted": "The modem is updated while the router keeps running. The mobile connection is interrupted during the update, so remote access over it drops until the modem is back, usually up to 10 minutes.",
+        "package_restarts": "The router installs the new version of this package. Its service restarts during the update; if remote access runs through it (for example Tailscale), that access drops for a moment."
+      }
+    }
+  },
+  "exceptions": {
+    "fota_download_failed": {
+      "message": "Firmware download failed: {error}"
+    },
+    "upgrade_failed": {
+      "message": "Firmware upgrade could not be started: {error}"
+    },
+    "progress_unknown": {
+      "message": "The router did not report download progress. Finish the update in the router's web UI (System > Firmware)."
+    },
+    "fota_timeout": {
+      "message": "Firmware download did not finish in time."
+    },
+    "action_failed": {
+      "message": "Router action failed: {error}"
+    },
+    "firmware_permission_denied": {
+      "message": "The router user is not allowed to update the firmware. In RutOS, give its group write access to System > Firmware (System > Administration > User Settings), then try again."
+    },
+    "action_permission_denied": {
+      "message": "The router user is not allowed to do this. In RutOS, give its group write access to the matching page (System > Administration > User Settings), then try again."
+    },
+    "network_permission_denied": {
+      "message": "The router user is not allowed to change the internet connections. In RutOS, give its group write access to Network > WAN, Network > Mobile and Network > Failover (System > Administration > User Settings), then try again."
+    },
+    "firmware_no_update": {
+      "message": "The router has no firmware update to download; it may already run this version. The update status is being checked again."
+    },
+    "speedtest_running": {
+      "message": "A speed test is already running on the router. Wait until it has finished."
+    },
+    "speedtest_no_server": {
+      "message": "The router has no speed test server to offer. Open System > Maintenance > Speed Test in the router's web UI once, then try again."
+    },
+    "speedtest_permission_denied": {
+      "message": "The router user is not allowed to start a speed test. In RutOS, give its group write access to System > Maintenance > Speed Test (System > Administration > User Settings), then try again."
+    },
+    "channel_stable": {
+      "message": "Channel: Stable. Change it with the entity *Firmware update preference* or in the router under System → Firmware → FOTA."
+    },
+    "channel_latest": {
+      "message": "Channel: Latest. This firmware has only passed Teltonika's internal testing, not wide deployment; use Stable for production routers. Change it with the entity *Firmware update preference* or in the router under System → Firmware → FOTA."
+    },
+    "fota_off": {
+      "message": "FOTA is off in the router: no update is looked for (router, modem, packages). Switch it on with the switch *FOTA* or in the router under System → Firmware → FOTA."
+    },
+    "router_not_removable": {
+      "message": "This is the router itself. To remove the router from Home Assistant, delete the group System."
+    },
+    "modem_update_info": {
+      "message": "The router downloads it over mobile data and has no mobile connection while the modem updates; remote access through it drops (errors may show, the update goes on). Do not restart or unplug the router: an interrupted update can break the modem."
+    },
+    "modem_no_update": {
+      "message": "The router has no modem update to download; it may already run this version."
+    },
+    "modem_update_failed": {
+      "message": "Modem update failed: {error}"
+    },
+    "modem_progress_unknown": {
+      "message": "The router did not start the modem update. Check System > Firmware in the router's web UI."
+    },
+    "modem_update_timeout": {
+      "message": "The modem update did not finish within 40 minutes. Check System > Firmware in the router's web UI."
+    },
+    "modem_update_done_title": {
+      "message": "{router}: modem update finished"
+    },
+    "modem_update_done": {
+      "message": "The modem firmware was {before} and is now {after}. If both are the same, the router did not install the update; see System > Firmware in its web UI."
+    },
+    "modem_update_failed_title": {
+      "message": "{router}: modem update failed"
+    },
+    "package_permission_denied": {
+      "message": "The router user is not allowed to update packages. In RutOS, give its group write access to System > Package Manager (System > Administration > User Settings), then try again."
+    },
+    "package_update_failed": {
+      "message": "Update of {package} could not be started: {error}"
+    },
+    "package_update_errored": {
+      "message": "The router reports an error while updating {package}. See System > Package Manager in its web UI."
+    },
+    "package_update_timeout": {
+      "message": "The update of {package} did not finish within 15 minutes. See System > Package Manager in the router's web UI."
+    },
+    "package_update_failed_title": {
+      "message": "{router}: package update failed"
+    }
+  },
+  "issues": {
+    "tailscale_disconnected": {
+      "title": "{router}: Tailscale is not connected",
+      "description": "Tailscale is switched on in the router but has not been connected for more than 10 minutes, so you cannot reach the router and the network behind it through Tailscale.\n\nMost often the login has expired. Open *{page}* in the router's web interface and log in again. If the router simply has no internet connection, Tailscale connects again by itself.\n\nThis notice disappears by itself once Tailscale is connected."
+    },
+    "switched_off": {
+      "title": "{router}: {feature} is switched off",
+      "description": "You added the feature *{feature}*, but it is switched off in the router, so it has no current values.\n\nSwitch it on in the router's web interface under *{page}*. This notice then disappears by itself. If you do not need the feature any more, delete it on the integration page. If it is off on purpose, you can ignore this notice."
+    },
+    "switched_off_home": {
+      "title": "{router}: home location is no longer updated because GPS is switched off in the router",
+      "description": "GPS is switched off in the router. The switch *Home location follows the router* is on, but without a position the home location of Home Assistant stays where it was last. Automations that depend on the home location (sun, weather, zones, presence) then use the wrong place as soon as you move.\n\nSwitch GPS on in the router's web interface under *{page}*. This notice then disappears by itself. Or switch *Home location follows the router* off on the GPS device page."
+    },
+    "home_zone_override": {
+      "title": "Home zone of {router} does not move",
+      "description": "The switch *Home location follows the router* changes the home location, but a zone named \"Home\" from Settings → Areas, labels & zones → Zones (or from YAML) replaces the built-in home zone and stays where it is.\n\nDelete that zone (or its YAML entry) so the home zone follows the router, or switch *Home location follows the router* off on the GPS device page."
+    },
+    "wired_scan_no_permission": {
+      "title": "{router} may not scan for wired devices",
+      "description": "The feature *Wired devices* needs the router's network scan, and the router user may not start it. Wired devices therefore show as unknown.\n\n[Router web UI]({url}): System → Administration → User Settings, edit the router user's group. With *Write action: Allow*, add *Status → Network → Topology* to the *Write access* list. Reading must be allowed too (with *Read action: Deny*, *Status → Network → Topology* must not be on the *Read access* list). Save and reload the integration. Or delete the feature on the integration page."
+    },
+    "packages_unwatched": {
+      "title": "Package updates of {router} are not watched",
+      "description": "Packages are installed on the router ({packages}), but the router user may not read the Package Manager. Home Assistant therefore cannot tell you about package updates, which may include security fixes.\n\n[Router web UI]({url}): System → Administration → User Settings, edit the group of the router user. With *Read action: Deny* the *Read access* list is a block list: remove *System → Package Manager* from it. With *Read action: Allow* it is an allow list: add it. Save and reload the integration. You can ignore this notice if you check for package updates yourself."
+    },
+    "group_unavailable": {
+      "title": "Features of {router} cannot be read",
+      "description": "Home Assistant cannot read some features you selected.\n\nNo permission (feature: read right needed):{no_permission}\nPackage not installed: {not_installed}\n\nNo permission: [router web UI]({url}) System → Administration → User Settings, edit the group of the router user. With *Read action: Deny* the *Read access* list is a block list: remove the matching entries (e.g. *Network*). With *Read action: Allow* it is an allow list: add them.\nPackage not installed: install it under System → Package Manager.\n\nThen reload the integration. Or delete the feature on the integration page."
+    },
+    "orphans": {
+      "title": "{router}: {count} entities no longer exist in the router",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove entities that no longer exist",
+            "description": "The router has not delivered these entities for at least an hour, for example because a network or connection was deleted, a package was uninstalled or the router was set up again:\n{entities}\n\n*Remove* deletes them from Home Assistant. If one of them is only missing for now, close this dialog instead. Should the router deliver a removed entity again later, it is created anew, without your changes to its name or area. Check automations and dashboards that use them.",
+            "submit": "Remove"
+          }
+        },
+        "abort": {
+          "not_loaded": "The router is not connected right now. Nothing was removed."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "feature": {
+      "entry_type": "Group",
+      "initiate_flow": {
+        "user": "Add feature"
+      },
+      "step": {
+        "user": {
+          "title": "Add feature",
+          "description": "What do you want to add?{off_hint}",
+          "data": {
+            "area": "Feature"
+          }
+        },
+        "consent": {
+          "title": "Presence detection",
+          "description": "**Presence detection** ({features}) records which phones, laptops and other devices are in your network, and therefore who is at home. Only switch it on if the people concerned agree.",
+          "data": {
+            "consent": "I agree to presence detection"
+          }
+        }
+      },
+      "abort": {
+        "switched_off": "The remaining features are switched off in the router:\n{features}\n\nSwitch them on there and try again.",
+        "all_added": "All features this router offers are already added.",
+        "not_loaded": "The router is not connected right now.",
+        "cannot_connect": "Could not reach the router.",
+        "no_consent": "Not added: presence detection needs your consent.",
+        "added_to_group": "Added to {group}."
+      }
+    },
+    "system": {
+      "entry_type": "Basic functions are required by this integration. Deleting removes the whole router.",
+      "initiate_flow": {
+        "user": "Add feature"
+      },
+      "step": {}
+    },
+    "connectivity": {
+      "entry_type": "Everything that connects the router to the outside world",
+      "initiate_flow": {
+        "user": "Add feature"
+      },
+      "step": {}
+    },
+    "home_network": {
+      "entry_type": "Everything in your own network, at home or in your vehicle",
+      "initiate_flow": {
+        "user": "Add feature"
+      },
+      "step": {}
+    }
+  }
+}

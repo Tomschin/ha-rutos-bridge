@@ -1,0 +1,633 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Teltonika-Router (RutOS Bridge)",
+        "description": "Verbindung zu einem Teltonika-Router mit RutOS 7.06 oder neuer über die Web-API. Ein eigener RutOS-Benutzer wird empfohlen.",
+        "data": {
+          "host": "Host",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Routers. Zuerst wird HTTPS versucht, dann HTTP.",
+          "verify_ssl": "Für das selbstsignierte Zertifikat des Routers deaktiviert lassen."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Die Zugangsdaten für {host} sind nicht mehr gültig.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Router neu konfigurieren",
+        "data": {
+          "host": "Host",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        }
+      },
+      "features": {
+        "title": "Funktionen auswählen",
+        "description": "Was möchtest du in Home Assistant sehen? Hake an, was du brauchst. Du kannst Funktionen später auf der Integrationsseite hinzufügen oder löschen.{off_hint}",
+        "sections": {
+          "system": {
+            "name": "System",
+            "description": "Die Grundfunktionen (Neustart, letzter Start, Systemauslastung, Jetzt abfragen) sind immer dabei.",
+            "data": {
+              "areas": "Funktionen"
+            }
+          },
+          "connectivity": {
+            "name": "Verbindung",
+            "description": "Alles, was den Router mit der Außenwelt verbindet.",
+            "data": {
+              "areas": "Funktionen"
+            }
+          },
+          "home_network": {
+            "name": "Heimnetz",
+            "description": "Alles in deinem eigenen Netz, zu Hause oder im Fahrzeug.",
+            "data": {
+              "areas": "Funktionen"
+            }
+          }
+        }
+      },
+      "summary": {
+        "title": "Zusammenfassung",
+        "description": "Deine Auswahl ergibt rund {count} Entitäten."
+      },
+      "summary_presence": {
+        "title": "Zusammenfassung",
+        "description": "Deine Auswahl ergibt rund {count} Entitäten.\n\nDie **Anwesenheitserkennung** ({features}) erfasst, welche Handys, Laptops und anderen Geräte in deinem Netz sind, und damit, wer zu Hause ist. Schalte sie nur ein, wenn die Betroffenen einverstanden sind.",
+        "data": {
+          "consent": "Ich stimme der Anwesenheitserkennung zu"
+        },
+        "data_description": {
+          "consent": "Wenn du nicht zustimmst, wird die Anwesenheitserkennung nicht hinzugefügt."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zum Router.",
+      "invalid_auth": "Benutzername oder Passwort falsch.",
+      "unknown": "Unerwartete Antwort vom Router. Siehe Log."
+    },
+    "abort": {
+      "already_configured": "Dieser Router ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
+      "reconfigure_successful": "Neukonfiguration erfolgreich.",
+      "cannot_connect": "Der Router ist nicht erreichbar.",
+      "wrong_device": "Das ist ein anderer Router als der eingerichtete."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Router-Einstellungen",
+        "description": "[Weboberfläche des Routers öffnen]({url})\n\nWie oft Home Assistant den Router abfragt. Kürzer heißt aktuellere Werte, aber mehr Einträge in der Datenbank und mehr Last für den Router.\n\nRouter- und Modem-Firmware werden alle 6 Stunden geprüft, kabelgebundene Geräte höchstens alle 5 Minuten gesucht, und ein Speedtest läuft nur, wenn du ihn startest.",
+        "data": {
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "scan_interval": "Standard: 1 min."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Der Router ist nicht erreichbar."
+    }
+  },
+  "selector": {
+    "groups": {
+      "options": {
+        "mobile": "Mobilfunk (Signal, Betreiber, Band, SIM, Modem-Knöpfe)",
+        "gnss": "GPS/GNSS (Position, Geschwindigkeit, Satelliten)",
+        "gnss_systems": "GNSS-Satellitensysteme (GLONASS, Galileo, BeiDou)",
+        "wan": "WAN (Verbindung, IP, Schnittstelle, letzter Start)",
+        "data_usage": "Datenverbrauch (heute, Monat)",
+        "io": "Digitale Ein-/Ausgänge (Pins am Stromstecker)",
+        "packages": "Pakete (Update-Hinweis für installierte Pakete)",
+        "clients": "Geräte im Netz (Präsenz: wer ist im WLAN)",
+        "clients_wired": "Geräte am Kabel (Präsenz per Netzwerk-Scan)",
+        "wan_control": "Internetverbindungen und Failover-Reihenfolge (Schalten braucht Schreibrechte)",
+        "internet_connection": "Internetverbindung (IPv4, IPv6, DNS online)",
+        "failover": "Failover (welches WAN online ist)",
+        "sim_cards": "SIM-Karten (Standard-SIM, PIN-Sperre)",
+        "sim_switch": "SIM-Wechsel (automatischer Wechsel pro SIM)",
+        "speedtest": "Speedtest (letztes Ergebnis)",
+        "data_limit": "Mobilfunk-Datenlimit",
+        "tailscale": "Tailscale",
+        "wireless": "WLAN-Funkmodule",
+        "modem_firmware": "Modem-Firmware",
+        "services": "Dienststatus (Status aller Router-Dienste)",
+        "system_usage": "Systemauslastung (RAM, Flash, Last)",
+        "ports": "Ethernet-Ports (Verbindung, Geschwindigkeit)",
+        "network_devices": "Netzwerk-Schnittstellen (Datenzähler)",
+        "samba": "Netzwerkfreigaben (Samba)",
+        "firmware": "Firmware-Updates (Router, Modem, Pakete)"
+      }
+    },
+    "group_status": {
+      "options": {
+        "no_permission": "keine Berechtigung",
+        "not_installed": "Paket nicht installiert",
+        "no_data": "kein Gerät gefunden",
+        "no_hardware": "nicht vorhanden",
+        "ok": "verfügbar",
+        "error": "Fehler",
+        "needs_right": "Nötiges Leserecht für die Gruppe des Router-Benutzers (Router: System → Administration → User Settings): {right}. Danach die Integration neu laden."
+      }
+    },
+    "firmware_channel": {
+      "options": {
+        "stable": "Stable (empfohlen)",
+        "latest": "Latest (nicht breit erprobt)"
+      }
+    },
+    "duration_unit": {
+      "options": {
+        "s": "s",
+        "min": "min",
+        "h": "h",
+        "day": "Tag",
+        "days": "Tage"
+      }
+    },
+    "section": {
+      "options": {
+        "firmware": "Firmware",
+        "mobile": "Mobilfunk",
+        "internet": "Internet",
+        "network": "Lokales Netzwerk",
+        "remote": "VPN und Fernzugriff",
+        "gps": "GPS",
+        "io": "Ein-/Ausgänge",
+        "services": "Dienststatus",
+        "wifi_devices": "WLAN-Geräte",
+        "wired_devices": "Kabel-Geräte"
+      }
+    },
+    "words": {
+      "options": {
+        "system": "System",
+        "connectivity": "Verbindung",
+        "home_network": "Heimnetz",
+        "off_hint": "Nicht angeboten, weil im Router ausgeschaltet. Schalte es dort ein und öffne diesen Dialog erneut:"
+      }
+    },
+    "area": {
+      "options": {
+        "firmware": "Firmware – Updates für Router, Modem und Pakete",
+        "services": "Dienststatus – Status aller Router-Dienste",
+        "mobile": "Mobilfunk – Signal, Betreiber, SIM, Datenverbrauch",
+        "internet": "Internet – Verbindung, IP, Failover, Speedtest",
+        "remote": "VPN und Fernzugriff – Tailscale-Status",
+        "gps": "GPS – Position, Geschwindigkeit, Satelliten",
+        "network": "Lokales Netzwerk – WLAN-Funk, Ports, Datenzähler, Freigaben",
+        "wifi_devices": "WLAN-Geräte – wer im WLAN ist (Anwesenheit)",
+        "wired_devices": "Kabel-Geräte – wer am Kabel hängt (Anwesenheit)",
+        "io": "Ein-/Ausgänge – digitale Ein- und Ausgänge"
+      }
+    }
+  },
+  "device": {
+    "firmware": {
+      "name": "Firmware"
+    },
+    "mobile": {
+      "name": "Mobilfunk"
+    },
+    "internet": {
+      "name": "Internet"
+    },
+    "network": {
+      "name": "Lokales Netzwerk"
+    },
+    "remote": {
+      "name": "VPN und Fernzugriff"
+    },
+    "gps": {
+      "name": "GPS"
+    },
+    "io": {
+      "name": "Ein-/Ausgänge"
+    },
+    "services": {
+      "name": "Dienststatus"
+    },
+    "wifi_devices": {
+      "name": "WLAN-Geräte"
+    },
+    "wired_devices": {
+      "name": "Kabel-Geräte"
+    },
+    "basic": {
+      "name": "Grundfunktionen"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "wan_connected": {
+        "name": "WAN verbunden"
+      },
+      "gps_fix": {
+        "name": "Fix"
+      },
+      "roaming": {
+        "name": "Roaming"
+      },
+      "data_connected": {
+        "name": "Datenverbindung"
+      },
+      "fota_notify": {
+        "name": "Update-Benachrichtigungen"
+      }
+    },
+    "button": {
+      "restart_connection": {
+        "name": "Mobilverbindung neu aufbauen"
+      },
+      "switch_sim": {
+        "name": "SIM wechseln"
+      },
+      "reboot_modem": {
+        "name": "Modem neu starten"
+      },
+      "speedtest_start": {
+        "name": "Speedtest starten"
+      },
+      "poll_now": {
+        "name": "Jetzt abfragen"
+      }
+    },
+    "select": {
+      "primary_wan": {
+        "name": "Erste Internetverbindung"
+      },
+      "fota_channel": {
+        "name": "Update-Präferenz",
+        "state": {
+          "stable": "Stable (empfohlen)",
+          "latest": "Latest (nicht breit erprobt)"
+        }
+      },
+      "default_sim": {
+        "name": "Standard-SIM"
+      }
+    },
+    "switch": {
+      "wan_link": {
+        "name": "über {name}"
+      },
+      "fota_enabled": {
+        "name": "FOTA"
+      },
+      "sim_switching": {
+        "name": "Automatischer SIM-Wechsel {name}"
+      },
+      "home_follows_gps": {
+        "name": "Heimatort folgt dem Router"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Standort"
+      }
+    },
+    "sensor": {
+      "wifi_clients": {
+        "name": "Clients"
+      },
+      "last_poll": {
+        "name": "Letzte Abfrage"
+      },
+      "last_boot": {
+        "name": "Letzter Start"
+      },
+      "wan_ip": {
+        "name": "WAN-IP"
+      },
+      "wan_ipv6": {
+        "name": "WAN-IPv6"
+      },
+      "wan_interface": {
+        "name": "WAN-Schnittstelle"
+      },
+      "wan_type": {
+        "name": "WAN-Typ",
+        "state": {
+          "mobile": "Mobilfunk",
+          "wired": "Kabel",
+          "wifi": "WLAN"
+        }
+      },
+      "data_today": {
+        "name": "Daten heute"
+      },
+      "data_month": {
+        "name": "Daten diesen Monat"
+      },
+      "signal_quality": {
+        "name": "Signalqualität"
+      },
+      "network_state": {
+        "name": "Netzregistrierung"
+      },
+      "gps_altitude": {
+        "name": "Höhe"
+      },
+      "gps_speed": {
+        "name": "Geschwindigkeit"
+      },
+      "gps_course": {
+        "name": "Kurs"
+      },
+      "gps_satellites": {
+        "name": "Satelliten"
+      },
+      "operator": {
+        "name": "Provider"
+      },
+      "connection_type": {
+        "name": "Netztyp"
+      },
+      "band": {
+        "name": "Band"
+      },
+      "rssi": {
+        "name": "RSSI"
+      },
+      "rsrp": {
+        "name": "RSRP"
+      },
+      "rsrq": {
+        "name": "RSRQ"
+      },
+      "sinr": {
+        "name": "SINR"
+      },
+      "modem_temperature": {
+        "name": "Modemtemperatur"
+      },
+      "modem_state": {
+        "name": "Modemstatus"
+      },
+      "sim_state": {
+        "name": "SIM-Status"
+      },
+      "active_sim": {
+        "name": "Aktive SIM"
+      },
+      "cell_id": {
+        "name": "Zellen-ID"
+      },
+      "iccid": {
+        "name": "ICCID"
+      },
+      "imei": {
+        "name": "IMEI"
+      },
+      "tailscale_status": {
+        "name": "Tailscale-Status",
+        "state": {
+          "disconnected": "Getrennt",
+          "connected": "Verbunden",
+          "stopped": "Angehalten",
+          "disabled": "Ausgeschaltet"
+        }
+      },
+      "tailscale_online": {
+        "name": "Tailscale-Geräte online",
+        "state_attributes": {
+          "total": {
+            "name": "Geräte insgesamt"
+          }
+        }
+      },
+      "tailscale_ip": {
+        "name": "Tailscale-IP-Adresse"
+      },
+      "tailscale_version": {
+        "name": "Tailscale-Version"
+      },
+      "tailscale_memory": {
+        "name": "Tailscale-Speicherverbrauch"
+      },
+      "tailscale_warnings": {
+        "name": "Tailscale-Warnungen",
+        "state_attributes": {
+          "messages": {
+            "name": "Meldungen"
+          }
+        }
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Router"
+      },
+      "modem_firmware": {
+        "name": "Modem"
+      },
+      "release_notes_messages": {
+        "router_restarts": "Der Router startet zum Installieren neu. Ist er dein Internet-Router, sind Internet und Netzwerk unterbrochen, bis er wieder da ist, meist ein paar Minuten.",
+        "mobile_interrupted": "Das Modem wird aktualisiert, der Router läuft weiter. Die Mobilfunkverbindung ist während des Updates unterbrochen, ein Fernzugriff darüber bricht ab, bis das Modem wieder da ist, meist bis zu 10 Minuten.",
+        "package_restarts": "Der Router installiert die neue Version dieses Pakets. Sein Dienst startet dabei neu; läuft ein Fernzugriff darüber (zum Beispiel Tailscale), bricht er kurz ab."
+      }
+    }
+  },
+  "exceptions": {
+    "fota_download_failed": {
+      "message": "Firmware-Download fehlgeschlagen: {error}"
+    },
+    "upgrade_failed": {
+      "message": "Firmware-Update konnte nicht gestartet werden: {error}"
+    },
+    "progress_unknown": {
+      "message": "Der Router meldet keinen Download-Fortschritt. Bitte das Update in der Weboberfläche abschließen (System > Firmware)."
+    },
+    "fota_timeout": {
+      "message": "Firmware-Download wurde nicht rechtzeitig fertig."
+    },
+    "action_failed": {
+      "message": "Router-Aktion fehlgeschlagen: {error}"
+    },
+    "firmware_permission_denied": {
+      "message": "Der Router-Benutzer darf die Firmware nicht aktualisieren. Gib seiner Gruppe in RutOS Schreibrechte auf System > Firmware (System > Administration > User Settings) und versuche es erneut."
+    },
+    "action_permission_denied": {
+      "message": "Der Router-Benutzer darf das nicht. Gib seiner Gruppe in RutOS Schreibrechte auf die passende Seite (System > Administration > User Settings) und versuche es erneut."
+    },
+    "network_permission_denied": {
+      "message": "Der Router-Benutzer darf die Internetverbindungen nicht ändern. Gib seiner Gruppe in RutOS Schreibrechte auf Network > WAN, Network > Mobile und Network > Failover (System > Administration > User Settings) und versuche es erneut."
+    },
+    "firmware_no_update": {
+      "message": "Der Router hat kein Firmware-Update zum Herunterladen, vermutlich läuft diese Version bereits. Der Update-Stand wird neu geprüft."
+    },
+    "speedtest_running": {
+      "message": "Auf dem Router läuft schon ein Speedtest. Warte, bis er fertig ist."
+    },
+    "speedtest_no_server": {
+      "message": "Der Router bietet keinen Speedtest-Server an. Öffne einmal System > Maintenance > Speed Test in der Weboberfläche des Routers und versuche es dann erneut."
+    },
+    "speedtest_permission_denied": {
+      "message": "Der Router-Benutzer darf keinen Speedtest starten. Gib seiner Gruppe in RutOS Schreibrechte für System > Maintenance > Speed Test (System > Administration > User Settings) und versuche es dann erneut."
+    },
+    "channel_stable": {
+      "message": "Kanal: Stable. Ändern mit der Entität *Firmware-Update-Präferenz* oder im Router unter System → Firmware → FOTA."
+    },
+    "channel_latest": {
+      "message": "Kanal: Latest. Diese Firmware hat nur Teltonikas interne Tests bestanden, keinen breiten Einsatz; für Produktivrouter Stable verwenden. Ändern mit der Entität *Firmware-Update-Präferenz* oder im Router unter System → Firmware → FOTA."
+    },
+    "fota_off": {
+      "message": "FOTA ist im Router aus: Es wird nach keinen Updates gesucht (Router, Modem, Pakete). Einschalten mit dem Schalter *FOTA* oder im Router unter System → Firmware → FOTA."
+    },
+    "router_not_removable": {
+      "message": "Das ist der Router selbst. Um ihn aus Home Assistant zu entfernen, lösche die Gruppe System."
+    },
+    "modem_update_info": {
+      "message": "Der Router lädt es über Mobilfunk und ist ohne Mobilfunk, während das Modem aktualisiert; Fernzugriff darüber bricht ab (Fehler möglich, das Update läuft weiter). Router nicht neu starten oder vom Strom trennen: Ein Abbruch kann das Modem beschädigen."
+    },
+    "modem_no_update": {
+      "message": "Der Router hat kein Modem-Update zum Herunterladen, vermutlich läuft diese Version bereits."
+    },
+    "modem_update_failed": {
+      "message": "Modem-Update fehlgeschlagen: {error}"
+    },
+    "modem_progress_unknown": {
+      "message": "Der Router hat das Modem-Update nicht gestartet. Bitte in der Weboberfläche des Routers unter System > Firmware nachsehen."
+    },
+    "modem_update_timeout": {
+      "message": "Das Modem-Update wurde nicht innerhalb von 40 Minuten fertig. Bitte in der Weboberfläche des Routers unter System > Firmware nachsehen."
+    },
+    "modem_update_done_title": {
+      "message": "{router}: Modem-Update beendet"
+    },
+    "modem_update_done": {
+      "message": "Die Modem-Firmware war {before} und ist jetzt {after}. Sind beide gleich, hat der Router das Update nicht eingespielt; siehe System > Firmware in seiner Weboberfläche."
+    },
+    "modem_update_failed_title": {
+      "message": "{router}: Modem-Update fehlgeschlagen"
+    },
+    "package_permission_denied": {
+      "message": "Der Router-Benutzer darf keine Pakete aktualisieren. Gib seiner Gruppe in RutOS Schreibrechte auf System > Package Manager (System > Administration > User Settings) und versuche es erneut."
+    },
+    "package_update_failed": {
+      "message": "Das Update von {package} konnte nicht gestartet werden: {error}"
+    },
+    "package_update_errored": {
+      "message": "Der Router meldet einen Fehler beim Update von {package}. Siehe System > Package Manager in seiner Weboberfläche."
+    },
+    "package_update_timeout": {
+      "message": "Das Update von {package} ist nicht innerhalb von 15 Minuten fertig geworden. Siehe System > Package Manager in der Weboberfläche des Routers."
+    },
+    "package_update_failed_title": {
+      "message": "{router}: Paket-Update fehlgeschlagen"
+    }
+  },
+  "issues": {
+    "tailscale_disconnected": {
+      "title": "{router}: Tailscale ist nicht verbunden",
+      "description": "Tailscale ist im Router eingeschaltet, aber seit mehr als 10 Minuten nicht verbunden. Über Tailscale erreichst du den Router und das Netz dahinter deshalb nicht.\n\nMeist ist die Anmeldung abgelaufen. Öffne in der Weboberfläche des Routers *{page}* und melde dich neu an. Hat der Router nur gerade kein Internet, verbindet sich Tailscale von selbst wieder.\n\nDieser Hinweis verschwindet von selbst, sobald Tailscale verbunden ist."
+    },
+    "switched_off": {
+      "title": "{router}: {feature} ist ausgeschaltet",
+      "description": "Du hast die Funktion *{feature}* hinzugefügt, sie ist aber im Router ausgeschaltet und liefert deshalb keine aktuellen Werte.\n\nSchalte sie in der Weboberfläche des Routers unter *{page}* ein. Dieser Hinweis verschwindet dann von selbst. Wenn du die Funktion nicht mehr brauchst, lösche sie auf der Integrationsseite. Ist sie absichtlich aus, kannst du den Hinweis ignorieren."
+    },
+    "switched_off_home": {
+      "title": "{router}: Heimatort wird nicht mehr aktualisiert, weil GPS im Router ausgeschaltet ist",
+      "description": "GPS ist im Router ausgeschaltet. Der Schalter *Heimatort folgt dem Router* ist an, aber ohne Position bleibt der Heimatort von Home Assistant dort, wo er zuletzt war. Automationen, die vom Heimatort abhängen (Sonne, Wetter, Zonen, Anwesenheit), rechnen dann mit dem falschen Ort, sobald du weiterfährst.\n\nSchalte GPS in der Weboberfläche des Routers unter *{page}* ein. Dieser Hinweis verschwindet dann von selbst. Oder schalte *Heimatort folgt dem Router* auf der GPS-Geräteseite aus."
+    },
+    "home_zone_override": {
+      "title": "Zone „Zuhause“ von {router} bewegt sich nicht",
+      "description": "Der Schalter *Heimatort folgt dem Router* ändert den Heimatort, aber eine Zone namens „Home“ aus Einstellungen → Bereiche, Labels & Zonen → Zonen (oder aus YAML) ersetzt die eingebaute Zone „Zuhause“ und bleibt, wo sie ist.\n\nLösche diese Zone (oder ihren YAML-Eintrag), damit die Zone „Zuhause“ dem Router folgt, oder schalte *Heimatort folgt dem Router* auf der Geräteseite GPS aus."
+    },
+    "wired_scan_no_permission": {
+      "title": "{router} darf nicht nach Kabel-Geräten suchen",
+      "description": "Die Funktion *Geräte am Kabel* braucht den Netzwerk-Scan des Routers, und der Router-Benutzer darf ihn nicht starten. Geräte am Kabel stehen deshalb auf „Unbekannt“.\n\n[Router-Weboberfläche]({url}): System → Administration → User Settings, die Gruppe des Router-Benutzers bearbeiten. Bei *Write action: Allow* den Eintrag *Status → Network → Topology* zur Liste *Write access* hinzufügen. Lesen muss ebenfalls erlaubt sein (bei *Read action: Deny* darf *Status → Network → Topology* nicht in der Liste *Read access* stehen). Speichern und die Integration neu laden. Oder die Funktion auf der Integrationsseite löschen."
+    },
+    "packages_unwatched": {
+      "title": "Paket-Updates von {router} werden nicht überwacht",
+      "description": "Auf dem Router sind Pakete installiert ({packages}), aber der Router-Benutzer darf den Paketmanager nicht lesen. Home Assistant kann dich daher nicht über Paket-Updates informieren, die auch Sicherheitskorrekturen enthalten können.\n\n[Router-Weboberfläche]({url}): System → Administration → User Settings, die Gruppe des Router-Benutzers bearbeiten. Bei *Read action: Deny* ist die Liste *Read access* eine Sperrliste: *System → Package Manager* daraus entfernen. Bei *Read action: Allow* ist sie eine Erlaubnisliste: hinzufügen. Speichern und die Integration neu laden. Du kannst diesen Hinweis ignorieren, wenn du selbst nach Paket-Updates schaust."
+    },
+    "group_unavailable": {
+      "title": "Funktionen von {router} nicht lesbar",
+      "description": "Home Assistant kann einige gewählte Funktionen nicht lesen.\n\nKeine Berechtigung (Funktion: nötiges Leserecht):{no_permission}\nPaket nicht installiert: {not_installed}\n\nKeine Berechtigung: [Router-Weboberfläche]({url}) System → Administration → User Settings, die Gruppe des Router-Benutzers bearbeiten. Bei *Read action: Deny* ist die Liste *Read access* eine Sperrliste: die passenden Einträge entfernen (z. B. *Network*). Bei *Read action: Allow* ist sie eine Erlaubnisliste: hinzufügen.\nPaket nicht installiert: unter System → Package Manager installieren.\n\nDanach die Integration neu laden. Oder die Funktion auf der Integrationsseite löschen."
+    },
+    "orphans": {
+      "title": "{router}: {count} Entitäten gibt es im Router nicht mehr",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nicht mehr vorhandene Entitäten entfernen",
+            "description": "Der Router liefert diese Entitäten seit mindestens einer Stunde nicht mehr, zum Beispiel weil ein Netz oder eine Verbindung gelöscht, ein Paket deinstalliert oder der Router neu aufgesetzt wurde:\n{entities}\n\n*Entfernen* löscht sie aus Home Assistant. Fehlt eine davon nur vorübergehend, schließe diesen Dialog stattdessen. Liefert der Router eine entfernte Entität später wieder, wird sie neu angelegt, ohne deine Änderungen an Name oder Bereich. Prüfe Automationen und Dashboards, die sie verwenden.",
+            "submit": "Entfernen"
+          }
+        },
+        "abort": {
+          "not_loaded": "Der Router ist gerade nicht verbunden. Es wurde nichts entfernt."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "feature": {
+      "entry_type": "Gruppe",
+      "initiate_flow": {
+        "user": "Funktion hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Funktion hinzufügen",
+          "description": "Was möchtest du hinzufügen?{off_hint}",
+          "data": {
+            "area": "Funktion"
+          }
+        },
+        "consent": {
+          "title": "Anwesenheitserkennung",
+          "description": "Die **Anwesenheitserkennung** ({features}) erfasst, welche Handys, Laptops und anderen Geräte in deinem Netz sind, und damit, wer zu Hause ist. Schalte sie nur ein, wenn die Betroffenen einverstanden sind.",
+          "data": {
+            "consent": "Ich stimme der Anwesenheitserkennung zu"
+          }
+        }
+      },
+      "abort": {
+        "switched_off": "Die übrigen Funktionen sind im Router ausgeschaltet:\n{features}\n\nSchalte sie dort ein und versuche es erneut.",
+        "all_added": "Alle Funktionen dieses Routers sind schon hinzugefügt.",
+        "not_loaded": "Der Router ist gerade nicht verbunden.",
+        "cannot_connect": "Der Router ist nicht erreichbar.",
+        "no_consent": "Nicht hinzugefügt: Die Anwesenheitserkennung braucht deine Zustimmung.",
+        "added_to_group": "Zu {group} hinzugefügt."
+      }
+    },
+    "system": {
+      "entry_type": "Die Grundfunktionen braucht diese Integration. Löschen entfernt den ganzen Router.",
+      "initiate_flow": {
+        "user": "Funktion hinzufügen"
+      },
+      "step": {}
+    },
+    "connectivity": {
+      "entry_type": "Alles, was den Router mit der Außenwelt verbindet",
+      "initiate_flow": {
+        "user": "Funktion hinzufügen"
+      },
+      "step": {}
+    },
+    "home_network": {
+      "entry_type": "Alles in deinem eigenen Netz, zu Hause oder im Fahrzeug",
+      "initiate_flow": {
+        "user": "Funktion hinzufügen"
+      },
+      "step": {}
+    }
+  }
+}

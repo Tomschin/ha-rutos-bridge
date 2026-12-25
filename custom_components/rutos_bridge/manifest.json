@@ -1,0 +1,14 @@
+{
+  "domain": "rutos_bridge",
+  "name": "RutOS Bridge",
+  "codeowners": ["@Tomschin"],
+  "config_flow": true,
+  "dhcp": [{ "registered_devices": true }],
+  "documentation": "https://github.com/Tomschin/ha-rutos-bridge",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Tomschin/ha-rutos-bridge/issues",
+  "loggers": ["custom_components.rutos_bridge"],
+  "requirements": [],
+  "version": "1.0.0b1"
+}
