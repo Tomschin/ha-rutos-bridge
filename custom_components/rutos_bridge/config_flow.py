@@ -79,6 +79,8 @@ from .switched_off import off_name, off_page
 # Address of a Teltonika router out of the box.
 FALLBACK_HOST = "192.168.1.1"
 CONF_CONSENT = "consent"
+# Router setup section of the README (own user and group).
+SETUP_URL = "https://github.com/Tomschin/ha-rutos-bridge#router-setup-recommended"
 
 USER_SCHEMA = vol.Schema(
     {
@@ -260,6 +262,7 @@ class RutosConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
             errors=errors,
+            description_placeholders={"setup_url": SETUP_URL},
         )
 
     async def async_step_features(

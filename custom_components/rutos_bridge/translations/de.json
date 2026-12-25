@@ -12,7 +12,7 @@
         },
         "data_description": {
           "host": "IP-Adresse oder Hostname des Routers. Zuerst wird HTTPS versucht, dann HTTP.",
-          "username": "Am besten ein eigener Router-Benutzer für Home Assistant, in einer eigenen Gruppe mit nur den nötigen Rechten (siehe [Router setup](https://github.com/Tomschin/ha-rutos-bridge#router-setup-recommended)), nicht admin.",
+          "username": "Am besten ein eigener Router-Benutzer für Home Assistant, in einer eigenen Gruppe mit nur den nötigen Rechten (siehe [Router setup]({setup_url})), nicht admin.",
           "verify_ssl": "Für das selbstsignierte Zertifikat des Routers deaktiviert lassen."
         }
       },

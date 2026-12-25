@@ -12,7 +12,7 @@
         },
         "data_description": {
           "host": "IP address or hostname of the router. HTTPS is tried first, then HTTP.",
-          "username": "Best a router user of its own for Home Assistant, in a group with only the rights it needs (see [Router setup](https://github.com/Tomschin/ha-rutos-bridge#router-setup-recommended)), not admin.",
+          "username": "Best a router user of its own for Home Assistant, in a group with only the rights it needs (see [Router setup]({setup_url})), not admin.",
           "verify_ssl": "Leave disabled for the router's self-signed certificate."
         }
       },
